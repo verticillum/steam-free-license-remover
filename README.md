@@ -5,7 +5,7 @@ browser or GUI. A waybar module starts and stops it and shows how many were remo
 Purchased and gifted licenses are never touched: only a license whose row on
 store.steampowered.com/account/licenses has Steam's own "Remove" link is a candidate.
 
-Status: login and a dry-run `list`; removal and the waybar module come next (`docs/BRIEF.md`).
+Status: login, a dry-run `list` and `run`; the waybar module and systemd service come next (`docs/BRIEF.md`).
 
 ## Use
 
@@ -14,6 +14,7 @@ Python 3.11+, standard library only (nothing to install). From the repo:
 ```sh
 python -m steam_free_license_remover login [account]   # once: password + Steam Guard
 python -m steam_free_license_remover list              # dry run: removes nothing
+python -m steam_free_license_remover run [--limit N]   # remove them (resumable)
 ```
 
 `login` asks for your password and a Steam Guard code (mobile app or email; with the
@@ -25,6 +26,14 @@ when Steam says the saved login expired.
 `list` walks every licenses page and prints one line per removable free license
 (package id, date, acquisition method, name), then a summary on stderr with how many
 licenses have no Remove link and are kept.
+
+`run` removes every license that has a Remove link, one at a time (3 s apart), starting
+again from the first page after each page, so removed licenses drop out and a restart
+continues where it stopped. On Steam's rate limit (code 84) it waits 2 minutes and retries
+the same license; when the session expires (code 21) it renews the login from the saved
+token; a license that fails 3 times is skipped and not retried in later runs. Ctrl-C or
+SIGTERM stops it within a second. `--limit N` stops after N removals. Progress is kept in
+`~/.local/state/steam-free-license-remover/progress.json` (mode 600).
 
 ## Development
 
