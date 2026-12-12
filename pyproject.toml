@@ -1,0 +1,17 @@
+[project]
+name = "steam-free-license-remover"
+dynamic = ["version"]
+description = "Bulk-remove free licenses from your own Steam account, headless."
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.scripts]
+steam-free-license-remover = "steam_free_license_remover.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "steam_free_license_remover.__version__" }
+
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
