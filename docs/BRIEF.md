@@ -80,8 +80,7 @@ The user only, on their Arch Linux machine with waybar, against their own Steam 
 
 ## Decided
 
-- Repo: `verticillum/steam-free-license-remover` (verticillum is the user's tools org; the
-  user called it "mycelium").
+- Repo: `verticillum/steam-free-license-remover` (verticillum is the user's tools org).
 - Login: real Steam login (password + Steam Guard once, then saved refresh token), not a
   pasted browser cookie.
 - Control: clicking the waybar module starts/stops a systemd user service.
@@ -97,7 +96,7 @@ The user only, on their Arch Linux machine with waybar, against their own Steam 
 
 ## Open questions
 
-- [x] Where does it live ("mycelium")? → verticillum org.
+- [x] Where does it live? → verticillum org.
 - [x] How does it log in without a browser? → Real Steam login, saved refresh token.
 - [x] How is it started and stopped? → Click the waybar module (systemd user service).
 - [x] What does waybar show? → Just how many were removed; tooltip shows everything else.

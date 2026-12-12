@@ -2,7 +2,7 @@
 
 Format: date — question → choice (reason).
 
-- 2026-12-12 — Where does it live? → `verticillum/steam-free-license-remover` (verticillum is the user's tools org, "mycelium").
+- 2026-12-12 — Where does it live? → `verticillum/steam-free-license-remover` (verticillum is the user's tools org).
 - 2026-12-12 — How does it log in without a browser? → Real Steam login: password + Steam Guard once, then a saved refresh token; not a pasted browser cookie (renews itself, no re-pasting).
 - 2026-12-12 — How is it started and stopped? → Clicking the waybar module starts/stops a systemd user service; a CLI does too.
 - 2026-12-12 — What does waybar show? → Only the removed count; everything else in the tooltip (user's choice).
