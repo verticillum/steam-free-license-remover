@@ -22,6 +22,7 @@ REMOVE_HEADERS = {
 
 OK, RATE_LIMIT, SESSION, NETWORK, ERROR = "ok", "rate_limit", "session", "network", "error"
 FINISHED, STOPPED, LIMIT = "finished", "stopped", "limit"
+STATES = ("idle", "running", "waiting", "stopped", "finished", "error")
 
 
 @dataclass
@@ -60,9 +61,16 @@ def load_progress(path=None):
     p = Progress()
     if not isinstance(data, dict):
         return p
-    for k in ("removed", "rate_limits"):
+    for k in ("removed", "run_removed", "rate_limits"):
         if isinstance(data.get(k), int) and data[k] >= 0:
             setattr(p, k, data[k])
+    if data.get("state") in STATES:
+        p.state = data["state"]
+    if isinstance(data.get("note"), str):
+        p.note = data["note"]
+    for k in ("started", "updated"):
+        if isinstance(data.get(k), (int, float)) and not isinstance(data[k], bool):
+            setattr(p, k, float(data[k]))
     if isinstance(data.get("left"), int):
         p.left = data["left"]
     if isinstance(data.get("failed"), dict):

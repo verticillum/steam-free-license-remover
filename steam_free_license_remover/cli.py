@@ -2,10 +2,13 @@
 
 import argparse
 import getpass
+import json
 import signal
+import subprocess
 import sys
+import time
 
-from . import __version__, auth, licenses, remover, session_store
+from . import __version__, auth, licenses, remover, session_store, waybar
 from .web import Web
 
 
@@ -74,6 +77,15 @@ def cmd_run(args):
     return 0 if result in (remover.FINISHED, remover.STOPPED, remover.LIMIT) else 1
 
 
+def cmd_status(args):
+    print(json.dumps(waybar.status(remover.load_progress(), waybar.is_active(), time.time())))
+    return 0
+
+
+def cmd_toggle(args):
+    return subprocess.run(waybar.toggle_command(waybar.is_active())).returncode
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="steam-free-license-remover",
                                 description="Bulk-remove free licenses from your own Steam account.")
@@ -87,6 +99,10 @@ def main(argv=None):
     rp = sub.add_parser("run", help="remove every free license that has a Remove link (resumable)")
     rp.add_argument("--limit", type=int, metavar="N", help="stop after N removals")
     rp.set_defaults(func=cmd_run)
+    sub.add_parser("status", help="print the waybar module's JSON (removed count, tooltip, state)") \
+        .set_defaults(func=cmd_status)
+    sub.add_parser("toggle", help="start `run` as a systemd user unit, or stop it (the waybar click)") \
+        .set_defaults(func=cmd_toggle)
     args = p.parse_args(argv)
     try:
         return args.func(args)
