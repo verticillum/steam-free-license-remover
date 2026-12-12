@@ -16,3 +16,6 @@ Format: date — question → choice (reason).
 - 2026-12-12 — On finish? → Auto-uninstall from the machine (module, service, token, state).
 - 2026-12-12 — Repo after uninstall? → Kept and archived on GitHub as a record.
 - 2026-12-12 — Repo visibility? → Public from the start (user's choice at project start).
+- 2026-12-12 — Dependencies? → Standard library only (urllib, html.parser, hand-rolled RSA PKCS#1 v1.5 for the login password): a temporary tool needs no venv or pip install (decided by Claude, pending review).
+- 2026-12-12 — Where is the session saved? → `$XDG_STATE_HOME/steam-free-license-remover/session.json` (default `~/.local/state/…`), mode 600, holding only SteamID, account name and refresh token (decided by Claude, pending review).
+- 2026-12-12 — Login flow? → Steam's `IAuthenticationService` (as the web login), then `login.steampowered.com/jwt/finalizelogin` to turn the refresh token into store cookies on each run; Steam Guard by mobile code, email code or approving in the app (decided by Claude, pending review).
