@@ -21,6 +21,10 @@ class LicensesError(Exception):
     pass
 
 
+class LoggedOut(LicensesError):
+    """Steam sent the licenses page to its login page: the web session is gone."""
+
+
 @dataclass
 class License:
     package_id: int
@@ -111,7 +115,7 @@ def parse_page(html):
     return p.page
 
 
-def _is_licenses_url(url):
+def is_licenses_url(url):
     u = urlparse(url)
     return u.scheme == "https" and u.netloc == "store.steampowered.com" \
         and u.path.startswith("/account/licenses")
@@ -121,8 +125,8 @@ def fetch_page(web, url):
     r = web.get(url, headers={"Accept-Language": "en-US,en;q=0.9"})
     if r.status != 200:
         raise LicensesError(f"licenses page answered HTTP {r.status}")
-    if not _is_licenses_url(r.url):
-        raise LicensesError("Steam asked for a login; run `login` again")
+    if not is_licenses_url(r.url):
+        raise LoggedOut("Steam asked for a login; run `login` again")
     return r.url, parse_page(r.text)
 
 
@@ -143,6 +147,6 @@ def all_removable(web, on_page=lambda n, page: None):
         if not page.next_url:
             return found, total, rows
         url = urljoin(final_url, page.next_url)
-        if not _is_licenses_url(url):
+        if not is_licenses_url(url):
             raise LicensesError(f"unexpected next-page link: {url}")
     raise LicensesError(f"more than {MAX_PAGES} pages; stopping")

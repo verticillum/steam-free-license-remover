@@ -1,10 +1,11 @@
-"""Command line: `login` once, then `list` (dry run, removes nothing)."""
+"""Command line: `login` once, `list` (dry run, removes nothing), then `run`."""
 
 import argparse
 import getpass
+import signal
 import sys
 
-from . import __version__, auth, licenses, session_store
+from . import __version__, auth, licenses, remover, session_store
 from .web import Web
 
 
@@ -51,6 +52,28 @@ def cmd_list(args):
     return 0
 
 
+def cmd_run(args):
+    session = session_store.load()
+    if not session:
+        raise auth.LoginError("not logged in; run `steam-free-license-remover login` first")
+    stop = []
+
+    def on_signal(signum, frame):
+        stop.append(signum)
+
+    signal.signal(signal.SIGINT, on_signal)
+    signal.signal(signal.SIGTERM, on_signal)
+    runner = remover.Runner(
+        Web(), session, remover.load_progress(), save=remover.save_progress,
+        stop=lambda: bool(stop), say=lambda msg: print(msg, flush=True), limit=args.limit)
+    result = runner.run()
+    p = runner.p
+    print(f"{p.state}: {p.note}. Removed {p.run_removed} this run ({p.removed} in all), "
+          f"{p.rate_limits} rate-limit waits, {len(p.failed)} skipped"
+          + (f", {p.left} licenses left on the account." if p.left is not None else "."), flush=True)
+    return 0 if result in (remover.FINISHED, remover.STOPPED, remover.LIMIT) else 1
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="steam-free-license-remover",
                                 description="Bulk-remove free licenses from your own Steam account.")
@@ -61,6 +84,9 @@ def main(argv=None):
     lp.set_defaults(func=cmd_login)
     sub.add_parser("list", help="dry run: print the removable free licenses, remove nothing") \
         .set_defaults(func=cmd_list)
+    rp = sub.add_parser("run", help="remove every free license that has a Remove link (resumable)")
+    rp.add_argument("--limit", type=int, metavar="N", help="stop after N removals")
+    rp.set_defaults(func=cmd_run)
     args = p.parse_args(argv)
     try:
         return args.func(args)
