@@ -18,7 +18,7 @@ The repo is **public**: never commit a Steam password, refresh token, cookie or 
 
 ## Constraints
 
-- Linux (Arch, waybar). Development costs $0.
+- Linux (Arch, waybar), installed and run on the user's devbox (ThinkCentre), not the laptop. Development costs $0.
 - No Steam password, cookies or tokens in the repo.
 - **No paid license may ever be removed** (the user's emphasis). Only a license whose row
   has Steam's own "Remove" link is a candidate.
