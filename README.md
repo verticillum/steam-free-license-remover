@@ -5,7 +5,7 @@ browser or GUI. A waybar module starts and stops it and shows how many were remo
 Purchased and gifted licenses are never touched: only a license whose row on
 store.steampowered.com/account/licenses has Steam's own "Remove" link is a candidate.
 
-Status: login, a dry-run `list`, `run`, and the waybar module (`status`, `toggle`); the install/uninstall commands come next (`docs/BRIEF.md`).
+Status: complete: login, a dry-run `list`, `run`, the waybar module, install and uninstall (`docs/BRIEF.md`).
 
 ## Use
 
@@ -37,23 +37,24 @@ SIGTERM stops it within a second. `--limit N` stops after N removals. Progress i
 
 ## Waybar module
 
-Until the install command exists, add the module to your waybar config by hand (replace
-`REPO` with the repo's path) and put `"custom/steam-free-licenses"` in a modules list:
-
-```jsonc
-"custom/steam-free-licenses": {
-    "exec": "cd REPO && python -m steam_free_license_remover status",
-    "return-type": "json",
-    "interval": 2,
-    "on-click": "cd REPO && python -m steam_free_license_remover toggle"
-}
+```sh
+python -m steam_free_license_remover install     # add the module to waybar
+python -m steam_free_license_remover uninstall   # stop, remove the module, delete login and progress
 ```
 
-The module shows the removed count (all runs); the tooltip shows the state and everything
-else. Clicking it runs `toggle`: it starts `run` as a transient systemd user unit named
+`install` puts `custom/steam-free-licenses` first in `modules-right` of
+`~/.config/waybar/config.jsonc` (or `config`), with its definition after that list, and
+reloads waybar. The module shows the removed count (all runs); the tooltip shows the state
+and everything else. It refreshes every 2 s by running `status`.
+
+Clicking it runs `toggle`: it starts `run` as a transient systemd user unit named
 `steam-free-license-remover` (its output is in `journalctl --user -u
 steam-free-license-remover`), or stops it if it is running. The module's CSS class is the
 state: `idle`, `running`, `waiting`, `stopped`, `finished` or `error`.
+
+When `run` finds no removable free licenses left, it uninstalls itself: the module
+disappears from waybar, and the saved login and progress are deleted. The repo clone is
+left in place.
 
 ## Development
 

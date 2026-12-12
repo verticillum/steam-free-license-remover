@@ -160,6 +160,14 @@ class RunTest(unittest.TestCase):
         self.assertEqual(r.run(), remover.FINISHED)
         self.assertEqual((steam.removed, len(r.logins)), ([1], 2))
 
+    def test_unreadable_page_is_an_error_not_finished(self):
+        steam = Steam([(1, "A")])
+        steam.web.routes[1] = ("GET", URL, lambda url, data: Response(200, url, "<html>new layout</html>"))
+        r = runner(steam)
+        with self.assertRaisesRegex(licenses.LicensesError, "no licenses"):
+            r.run()
+        self.assertEqual((steam.removed, r.p.state), ([], "error"))
+
 
 class ProgressTest(unittest.TestCase):
     def test_round_trip_and_bad_values(self):
