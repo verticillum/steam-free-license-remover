@@ -194,6 +194,10 @@ class Runner:
                 self.pause(self.pacing.network)
                 continue
             page_fails = 0
+            if page.rows == 0 and page.total != 0:
+                # No license rows, yet Steam doesn't say the account is empty: the page changed.
+                # Never report "finished" (which uninstalls) on a page we can't read.
+                raise licenses.LicensesError("the licenses page shows no licenses; Steam may have changed it")
             if n > 1 and "offset=" not in urlparse(final_url).query:
                 bounces += 1   # Steam sent the walk back to the first page: walk again
                 if bounces > 5:

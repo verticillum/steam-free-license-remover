@@ -8,7 +8,7 @@ import subprocess
 import sys
 import time
 
-from . import __version__, auth, licenses, remover, session_store, waybar
+from . import __version__, auth, install, licenses, remover, session_store, waybar
 from .web import Web
 
 
@@ -74,6 +74,9 @@ def cmd_run(args):
     print(f"{p.state}: {p.note}. Removed {p.run_removed} this run ({p.removed} in all), "
           f"{p.rate_limits} rate-limit waits, {len(p.failed)} skipped"
           + (f", {p.left} licenses left on the account." if p.left is not None else "."), flush=True)
+    if result == remover.FINISHED:
+        print("No removable free licenses are left: uninstalling.", flush=True)
+        install.uninstall(stop=False, say=lambda msg: print(msg, flush=True))
     return 0 if result in (remover.FINISHED, remover.STOPPED, remover.LIMIT) else 1
 
 
@@ -84,6 +87,16 @@ def cmd_status(args):
 
 def cmd_toggle(args):
     return subprocess.run(waybar.toggle_command(waybar.is_active())).returncode
+
+
+def cmd_install(args):
+    install.install()
+    return 0
+
+
+def cmd_uninstall(args):
+    install.uninstall()
+    return 0
 
 
 def main(argv=None):
@@ -103,10 +116,14 @@ def main(argv=None):
         .set_defaults(func=cmd_status)
     sub.add_parser("toggle", help="start `run` as a systemd user unit, or stop it (the waybar click)") \
         .set_defaults(func=cmd_toggle)
+    sub.add_parser("install", help="add the waybar module to your waybar config") \
+        .set_defaults(func=cmd_install)
+    sub.add_parser("uninstall", help="stop the run, remove the waybar module, delete login and progress") \
+        .set_defaults(func=cmd_uninstall)
     args = p.parse_args(argv)
     try:
         return args.func(args)
-    except (auth.LoginError, licenses.LicensesError) as e:
+    except (auth.LoginError, licenses.LicensesError, install.InstallError) as e:
         print(f"error: {e.args[0]}", file=sys.stderr)
         return 1
     except KeyboardInterrupt:

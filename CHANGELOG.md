@@ -2,6 +2,24 @@
 
 All notable changes to this project are documented here. Format: Keep a Changelog; SemVer.
 
+## [0.4.0] - 2026-12-12
+
+### Added
+
+- `install`: adds the waybar module (first in `modules-right`) to your waybar config and
+  reloads waybar. The config is edited as text: comments and layout are kept, and a
+  symlinked config (dotfiles repo) stays a symlink.
+- `uninstall`: stops the run, removes exactly what `install` added to the waybar config,
+  and deletes the saved login and progress.
+- When `run` finds no removable free licenses left, it uninstalls itself; the module
+  disappearing from waybar is the sign that it finished.
+
+### Fixed
+
+- A licenses page with no license rows, where Steam doesn't say the account is empty, is
+  now an error instead of "finished", so a Steam layout change can't trigger the
+  uninstall.
+
 ## [0.3.0] - 2026-12-12
 
 ### Added

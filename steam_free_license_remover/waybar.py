@@ -1,13 +1,7 @@
 """The waybar module: `status` prints one line of waybar JSON from progress.json, `toggle`
 (the click) starts or stops the run as a transient systemd user unit.
 
-Waybar config (the install command will add it):
-
-    "custom/steam-free-licenses": {
-        "exec": "python -m steam_free_license_remover status",
-        "return-type": "json", "interval": 2,
-        "on-click": "python -m steam_free_license_remover toggle"
-    }
+`install` adds the module to the waybar config (see install.py).
 """
 
 import html
