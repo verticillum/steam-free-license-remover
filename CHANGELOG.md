@@ -2,6 +2,18 @@
 
 All notable changes to this project are documented here. Format: Keep a Changelog; SemVer.
 
+## [0.3.0] - 2026-12-12
+
+### Added
+
+- `status`: prints the waybar module's JSON: the removed count as its text, and in the
+  tooltip the state, the latest step, licenses left on the account, rate-limit waits,
+  skipped licenses, pace and elapsed time. Its class (`idle`, `running`, `waiting`,
+  `stopped`, `finished`, `error`) is there for styling. A run that died without saving
+  (killed, reboot) shows as stopped.
+- `toggle` (the module's click): starts `run` as a transient systemd user unit
+  (`steam-free-license-remover`), or stops it when it is running.
+
 ## [0.2.0] - 2026-12-12
 
 ### Added

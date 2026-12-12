@@ -24,3 +24,6 @@ Format: date — question → choice (reason).
 - 2026-12-12 — Where does `run` keep its progress? → `$XDG_STATE_HOME/steam-free-license-remover/progress.json` (mode 600): counters, state for the waybar module, and skipped package ids (decided by Claude, pending review).
 - 2026-12-12 — Is a license skipped after 3 failures retried in a later run? → No, its id stays in the progress file so a stubborn license can't stall every restart; deleting the file retries it (decided by Claude, pending review).
 - 2026-12-12 — How to try the first live removals safely? → `run --limit N` stops after N removals (decided by Claude, pending review).
+- 2026-12-12 — How does the waybar click start the run? → `toggle` starts `run` with `systemd-run --user` as a transient unit and stops it with `systemctl --user stop`: no unit file to install or remove, which suits a temporary tool, and the run survives waybar restarts (decided by Claude, pending review).
+- 2026-12-12 — How does the module refresh? → waybar runs `status` every 2 s (`interval`), well within the 5 s success criterion; no long-running follower process (decided by Claude, pending review).
+- 2026-12-12 — What does the module show when the progress says running but the unit is gone (killed, reboot)? → Stopped, with a pointer to the journal (decided by Claude, pending review).
